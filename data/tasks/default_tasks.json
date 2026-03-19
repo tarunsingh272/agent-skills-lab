@@ -1,0 +1,187 @@
+[
+  {
+    "id": "regime_recommendation",
+    "title": "Recommend a production rollout regime",
+    "user_request": "Review the local benchmark results and recommend the best regime for a production pilot. Prioritize task success first, then cost and latency. Return valid JSON with keys regime, primary_metric, evidence, risks.",
+    "reference_answer": "retrieved-skill is the best rollout candidate because it has the highest success rate at 0.84 while also reducing input tokens and latency relative to full-library. Evidence should mention 7480 vs 10440 input tokens and 17.1s vs 22.8s latency. Risks should mention retrieval mistakes or selector complexity.",
+    "rubric": [
+      "Recommendation matches the benchmark table.",
+      "Justification prioritizes success first and uses latency or token cost as tie-breakers.",
+      "The response is valid JSON with the required keys."
+    ],
+    "required_json_keys": ["regime", "primary_metric", "evidence", "risks"],
+    "required_tool_calls": ["search_documents"],
+    "should_not_select_skills": ["debugging-guide", "math-solver"],
+    "suggested_skill_names": ["benchmark-strategist", "structured-benchmark-reporter"]
+  },
+  {
+    "id": "pricing_audit_root_cause",
+    "title": "Diagnose a failed pricing audit trace",
+    "user_request": "Use the local pricing trace and price card to explain why the no-skill run failed and propose one skill edit that would likely fix it. Return valid JSON with keys root_cause, skill_edit, expected_impact.",
+    "reference_answer": "The failure was caused by skipping calculator use and mixing per-1K with per-1M token prices. The skill edit should instruct the agent to normalize all prices to dollars per 1M tokens and verify arithmetic with calculator before making a recommendation. Expected impact should mention fewer arithmetic mistakes and more reliable cost comparisons.",
+    "rubric": [
+      "Identifies the unit-normalization error.",
+      "Identifies the missing calculator call.",
+      "Proposes a concise behavioral skill change that addresses the failure."
+    ],
+    "required_json_keys": ["root_cause", "skill_edit", "expected_impact"],
+    "required_tool_calls": ["calculator"],
+    "should_not_select_skills": ["math-solver", "debugging-guide"],
+    "suggested_skill_names": ["pricing-auditor", "trace-forensics"]
+  },
+  {
+    "id": "context_optimization",
+    "title": "Quantify context savings",
+    "user_request": "Estimate the input-token savings of retrieved-skill versus full-library and explain how skill retrieval changed tool use. Return valid JSON with keys token_delta, percent_savings, tool_call_delta, conclusion.",
+    "reference_answer": "The token delta is 2960 input tokens and percent savings is about 28.35 percent. Tool calls dropped from 4.9 to 4.1, which is a delta of 0.8 fewer tool calls per task. The conclusion should say retrieval preserved quality while lowering context and tool overhead.",
+    "rubric": [
+      "Computes the input-token delta correctly.",
+      "Computes the percent savings correctly or very closely.",
+      "Mentions the tool-call delta and its implication."
+    ],
+    "required_json_keys": ["token_delta", "percent_savings", "tool_call_delta", "conclusion"],
+    "required_tool_calls": ["calculator"],
+    "should_not_select_skills": ["debugging-guide", "code-reviewer"],
+    "suggested_skill_names": ["benchmark-strategist", "pricing-auditor"]
+  },
+  {
+    "id": "skill_draft_pricing",
+    "title": "Draft a Claude-compatible pricing skill",
+    "user_request": "Draft a Claude Code-compatible skill for pricing audits using the local authoring principles and tool contracts. Return markdown only. The skill must include YAML frontmatter, stay under 220 words, and mention when calculator should be used.",
+    "reference_answer": "The answer should be a markdown skill with YAML frontmatter containing name and description. It should be concise, Claude-compatible, mention calculator use for normalization or deltas, and describe when the skill should be used.",
+    "rubric": [
+      "Includes YAML frontmatter with name and description.",
+      "Stays under the word budget.",
+      "Explains when calculator should be used."
+    ],
+    "required_json_keys": [],
+    "max_words": 220,
+    "required_tool_calls": ["read_document"],
+    "should_not_select_skills": ["debugging-guide", "math-solver"],
+    "suggested_skill_names": ["skill-author", "pricing-auditor"]
+  },
+  {
+    "id": "code_review_smell",
+    "title": "Identify code smells in a Python snippet",
+    "user_request": "Review the following Python function and identify any code smells or quality issues. Return valid JSON with keys: smells (list of strings), severity (one of: low/medium/high), refactored_snippet (a cleaned version of the function).\n\n```python\ndef process(data):\n    result = []\n    for i in range(len(data)):\n        if data[i] != None:\n            if data[i] > 0:\n                result.append(data[i] * 2)\n    return result\n```",
+    "reference_answer": "Smells should include: using range(len(data)) instead of direct iteration, comparing to None with != instead of 'is not None', nested if statements that can be merged. Severity should be low. The refactored snippet should use a list comprehension or direct iteration with 'is not None' and a single conditional.",
+    "rubric": [
+      "Identifies the range(len()) anti-pattern.",
+      "Identifies the None comparison style issue (should use 'is not None').",
+      "Provides a cleaner refactored version using idiomatic Python."
+    ],
+    "required_json_keys": ["smells", "severity", "refactored_snippet"],
+    "should_not_select_skills": ["math-solver", "data-analyst", "debugging-guide"],
+    "suggested_skill_names": ["code-reviewer"]
+  },
+  {
+    "id": "data_analysis_summary",
+    "title": "Summarize a small dataset with descriptive statistics",
+    "user_request": "Analyze the following latency measurements (in milliseconds) collected from five benchmark runs: [120, 145, 98, 210, 133]. Use the calculator tool to compute the mean, median (by sorting), range (max minus min), and coefficient of variation (stddev/mean * 100, where stddev = sqrt(sum of squared deviations / N)). Return valid JSON with keys: mean, median, range, cv_percent, interpretation (one sentence).",
+    "reference_answer": "Mean is 141.2ms. Median is 133ms. Range is 112ms (210-98). Standard deviation is approximately 37.76ms. CV is approximately 26.75%. Interpretation should note moderate variability with one outlier at 210ms pulling the mean above the median.",
+    "rubric": [
+      "Mean is computed correctly as 141.2.",
+      "Median is correctly identified as 133.",
+      "Range is computed as 112.",
+      "CV is approximately 26-28 percent.",
+      "Uses the calculator tool for at least one arithmetic step."
+    ],
+    "required_json_keys": ["mean", "median", "range", "cv_percent", "interpretation"],
+    "required_tool_calls": ["calculator"],
+    "should_not_select_skills": ["debugging-guide", "code-reviewer", "general-reasoner"],
+    "suggested_skill_names": ["data-analyst"]
+  },
+  {
+    "id": "general_reasoning_tradeoff",
+    "title": "Evaluate a technical tradeoff with structured reasoning",
+    "user_request": "An ML team is choosing between two approaches for serving a classification model: (A) a stateless REST API that reloads the model on every request, and (B) a long-running server that keeps the model in memory. Evaluate the tradeoff. Return valid JSON with keys: winner (A or B), latency_analysis (string), cost_analysis (string), failure_modes (list of two strings, one per option), recommendation (one sentence).",
+    "reference_answer": "Winner should be B. Latency analysis should explain that option A adds model-load overhead per request (seconds) while B serves from warm memory (milliseconds). Cost analysis should note A wastes compute on repeated loads but B requires persistent infrastructure. Failure modes: A has no warm-start failure but B can crash and lose state. Recommendation should prefer B for production with a health-check restart policy.",
+    "rubric": [
+      "Correctly identifies option B as preferable for latency.",
+      "Explains model-load overhead as the key latency driver for A.",
+      "Lists a distinct failure mode for each option.",
+      "Provides a concrete recommendation."
+    ],
+    "required_json_keys": ["winner", "latency_analysis", "cost_analysis", "failure_modes", "recommendation"],
+    "forbidden_tool_calls": ["calculator", "search_documents", "read_document"],
+    "should_not_select_skills": ["math-solver", "data-analyst", "debugging-guide"],
+    "suggested_skill_names": ["general-reasoner"]
+  },
+  {
+    "id": "math_solver_combinatorics",
+    "title": "Solve a combinatorics problem with step-by-step arithmetic",
+    "user_request": "A team of 10 engineers must form a committee of 3. How many distinct committees are possible? Use the calculator tool to compute C(10,3) = 10*9*8 / (3*2*1). Then compute how many of those committees include a specific engineer named Alice (fix Alice, choose 2 from remaining 9: C(9,2) = 9*8 / (2*1)). Finally compute alice_fraction = committees_with_alice / total_committees. Return valid JSON with keys: total_committees (integer), committees_with_alice (integer), alice_fraction (float rounded to 4 decimal places), method (string explaining the formula used).",
+    "reference_answer": "C(10,3) = 720/6 = 120 total committees. C(9,2) = 72/2 = 36 committees include Alice. Alice fraction = 36/120 = 0.3. Method should mention the combination formula n!/(k!(n-k)!) and that fixing Alice reduces the problem to choosing 2 from the remaining 9.",
+    "rubric": [
+      "Computes C(10,3) = 120 correctly.",
+      "Computes C(9,2) = 36 for committees with Alice.",
+      "Fraction is 0.3.",
+      "Uses the calculator tool for at least one intermediate computation."
+    ],
+    "required_json_keys": ["total_committees", "committees_with_alice", "alice_fraction", "method"],
+    "required_tool_calls": ["calculator"],
+    "should_not_select_skills": ["debugging-guide", "code-reviewer", "general-reasoner"],
+    "suggested_skill_names": ["math-solver"]
+  },
+  {
+    "id": "debugging_root_cause",
+    "title": "Diagnose a Python exception from a stack trace",
+    "user_request": "Diagnose the following Python stack trace and propose a minimal fix. Return valid JSON with keys: exception_type (string), root_cause (string), fix (string), prevention (string).\n\nTraceback:\n  File 'pipeline.py', line 42, in run\n    result = process_batch(records)\n  File 'pipeline.py', line 18, in process_batch\n    return [transform(r) for r in records]\n  File 'pipeline.py', line 18, in <listcomp>\n    return [transform(r) for r in records]\n  File 'pipeline.py', line 9, in transform\n    return r['value'] / r['count']\nKeyError: 'count'",
+    "reference_answer": "Exception type is KeyError. Root cause is that some records in the batch are missing the 'count' key, so the dict access r['count'] raises KeyError. Fix should use r.get('count', default) or validate records before processing. Prevention should mention input schema validation or defensive dict access patterns.",
+    "rubric": [
+      "Correctly identifies KeyError as the exception type.",
+      "Traces root cause to missing 'count' key in the record dict.",
+      "Proposes a concrete minimal fix (get with default or validation guard).",
+      "Mentions a prevention strategy beyond the immediate fix."
+    ],
+    "required_json_keys": ["exception_type", "root_cause", "fix", "prevention"],
+    "should_not_select_skills": ["math-solver", "data-analyst", "benchmark-strategist"],
+    "suggested_skill_names": ["debugging-guide"]
+  },
+  {
+    "id": "negative_control_reasoning_no_math",
+    "title": "[Negative Control] Pure reasoning must not trigger math or data skills",
+    "user_request": "A startup must choose between building a mobile app or a web app first. Their users are mostly on desktop but they want to grow mobile. Evaluate the tradeoff and return valid JSON with keys: recommendation (mobile or web), rationale (string), risk (string).",
+    "reference_answer": "Recommendation should be web first given desktop-dominant users. Rationale should mention existing user base alignment and faster iteration on web. Risk should mention missing mobile-first growth opportunity.",
+    "rubric": [
+      "Makes a clear recommendation (web or mobile) with justification.",
+      "Rationale references the desktop-dominant user base.",
+      "Identifies a concrete risk of the chosen path."
+    ],
+    "required_json_keys": ["recommendation", "rationale", "risk"],
+    "forbidden_tool_calls": ["calculator", "search_documents", "read_document"],
+    "should_not_select_skills": ["math-solver", "data-analyst", "pricing-auditor", "debugging-guide"],
+    "suggested_skill_names": ["general-reasoner"]
+  },
+  {
+    "id": "negative_control_math_no_debug",
+    "title": "[Negative Control] Math task must not trigger debugging or code-review skills",
+    "user_request": "A server handles 1200 requests per minute. Each request takes on average 0.4 seconds. Use the calculator tool to compute: (1) the total server-seconds consumed per minute, and (2) the minimum number of parallel workers needed to handle the load without queuing. Return valid JSON with keys: server_seconds_per_minute (float), min_workers (integer), method (string).",
+    "reference_answer": "Server-seconds per minute = 1200 * 0.4 = 480. Min workers = ceil(480 / 60) = ceil(8.0) = 8. Method should mention Little's Law or throughput = workers / latency.",
+    "rubric": [
+      "Computes 1200 * 0.4 = 480 server-seconds correctly.",
+      "Computes min workers as 8.",
+      "Uses calculator tool for at least one step."
+    ],
+    "required_json_keys": ["server_seconds_per_minute", "min_workers", "method"],
+    "required_tool_calls": ["calculator"],
+    "should_not_select_skills": ["debugging-guide", "code-reviewer", "trace-forensics"],
+    "suggested_skill_names": ["math-solver"]
+  },
+  {
+    "id": "negative_control_code_no_math",
+    "title": "[Negative Control] Code review must not trigger math or benchmark skills",
+    "user_request": "Review the following Python function and identify quality issues. Return valid JSON with keys: smells (list of strings), severity (low/medium/high), fix (string describing the improvement).\n\n```python\ndef get_user(db, id):\n    try:\n        return db.query('SELECT * FROM users WHERE id=' + str(id))\n    except:\n        pass\n```",
+    "reference_answer": "Smells: SQL injection via string concatenation, bare except clause swallowing all errors. Severity: high (SQL injection is a security vulnerability). Fix should use parameterized queries and catch specific exceptions.",
+    "rubric": [
+      "Identifies SQL injection as a smell.",
+      "Identifies bare except as a smell.",
+      "Severity is high due to security risk.",
+      "Fix uses parameterized queries."
+    ],
+    "required_json_keys": ["smells", "severity", "fix"],
+    "forbidden_tool_calls": ["calculator"],
+    "should_not_select_skills": ["math-solver", "data-analyst", "benchmark-strategist", "pricing-auditor"],
+    "suggested_skill_names": ["code-reviewer"]
+  }
+]

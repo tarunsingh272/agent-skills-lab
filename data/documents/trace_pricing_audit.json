@@ -1,0 +1,36 @@
+{
+  "task_id": "pricing_audit_root_cause",
+  "summary": {
+    "no_skill": {
+      "status": "failed",
+      "tool_sequence": [
+        "search_documents(pricing)",
+        "search_documents(tokens)",
+        "read_document(benchmark_overview.md)",
+        "read_document(pricing_card.md)",
+        "search_documents(cost)",
+        "read_document(pricing_card.md)"
+      ],
+      "observations": [
+        "The agent never called calculator.",
+        "The answer mixed dollars per 1K tokens with dollars per 1M tokens.",
+        "The final recommendation claimed full-library was cheaper because 10440 was treated as 10.44 thousand dollars instead of 10.44 thousand tokens."
+      ]
+    },
+    "retrieved_skill": {
+      "status": "passed",
+      "tool_sequence": [
+        "search_documents(pricing cost benchmark)",
+        "read_document(benchmark_overview.md)",
+        "read_document(pricing_card.md)",
+        "calculator((10440-7480)/10440*100)"
+      ],
+      "observations": [
+        "The agent normalized all prices to per 1M tokens.",
+        "The agent cited the calculator output before recommending retrieved-skill.",
+        "The final answer mentioned that retrieved-skill saved 2960 input tokens versus full-library."
+      ]
+    }
+  }
+}
+
